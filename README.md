@@ -1,121 +1,213 @@
-NutritionPlannerWeb
+<div align="center">
 
-A web-based health and nutrition management application built with ASP.NET Core MVC (.NET 10). It provides users with three core health tools — a BMI Calculator, a Daily Nutrition Calculator, and a real-time Food Nutrition Search — all in one lightweight, browser-based interface.
+# 🥗 NutritionPlannerWeb
 
-Features
-BMI Calculator — Enter weight and height to calculate Body Mass Index and get a health category (Underweight, Normal, Overweight, Obese)
-Daily Nutrition Calculator — Enter age, weight, and height to get recommended daily caloric intake and macronutrient breakdown (protein, carbs, fat)
-Food Nutrition Search — Search any food by name and get real-time nutritional data (calories, protein, carbs, fat per 100g) powered by the Open Food Facts API
-Interactive Nutrition Chart — Macronutrient results rendered as a bar chart using Chart.js
-Random Health Tip — A rotating wellness tip displayed on the home page on every load
-Tech Stack
-Layer	Technology
-Framework	ASP.NET Core MVC (.NET 10)
-Language	C#
-Database	SQLite via Entity Framework Core 10.0.4
-Frontend	Bootstrap 5, jQuery, Chart.js
-External API	Open Food Facts
-IDE	Visual Studio Code
-Project Structure
+**A web-based health and nutrition management application**
+
+[![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![C#](https://img.shields.io/badge/C%23-ASP.NET_Core_MVC-239120?style=for-the-badge&logo=csharp&logoColor=white)](https://learn.microsoft.com/en-us/dotnet/csharp/)
+[![SQLite](https://img.shields.io/badge/SQLite-EF_Core-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
+
+*Calculate BMI · Plan daily nutrition · Search real-time food data*
+
+</div>
+
+---
+
+## 📌 About
+
+NutritionPlannerWeb is a lightweight, browser-based health companion that brings together three essential tools in one place — no sign-up, no installation, just open and use. Built with ASP.NET Core MVC on .NET 10 and powered by the free [Open Food Facts](https://world.openfoodfacts.org/) public API.
+
+---
+
+## ✨ Features
+
+| Feature | Description |
+|---|---|
+| 🏋️ **BMI Calculator** | Compute Body Mass Index and classify into Underweight / Normal / Overweight / Obese |
+| 🥦 **Daily Nutrition Calculator** | Estimate daily caloric needs and protein, carbs, and fat targets using the Mifflin-St Jeor formula |
+| 🔍 **Food Nutrition Search** | Real-time lookup of any food's nutritional data (per 100g) via Open Food Facts API |
+| 📊 **Interactive Chart** | Macronutrient bar chart rendered with Chart.js on the result page |
+| 💡 **Health Tips** | Random wellness tip displayed on the home page on every load |
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | ASP.NET Core MVC (.NET 10) |
+| Language | C# |
+| Database | SQLite via Entity Framework Core 10.0.4 |
+| ORM | Entity Framework Core |
+| Frontend | Bootstrap 5, jQuery, Chart.js (CDN) |
+| External API | Open Food Facts |
+| Dev Tools | Visual Studio Code, launch.json configured |
+
+---
+
+## 📁 Project Structure
+
+```
 NutritionPlannerWeb/
 ├── Controllers/
-│   ├── HomeController.cs        # Home page + health tip
-│   ├── BMIController.cs         # BMI calculation
-│   ├── HealthController.cs      # Daily nutrition calculation
-│   └── NutritionController.cs  # Food nutrition search
+│   ├── HomeController.cs         # Home page + random health tip
+│   ├── BMIController.cs          # BMI calculation logic
+│   ├── HealthController.cs       # Daily nutrition calculation logic
+│   └── NutritionController.cs   # Food search + API delegation
 ├── Models/
-│   ├── NutritionItem.cs         # Food data model (transient)
-│   ├── User.cs                  # User data model (DB)
+│   ├── NutritionItem.cs          # Food data model (transient, from API)
+│   ├── User.cs                   # User model (stored in SQLite)
 │   └── ErrorViewModel.cs
 ├── Views/
-│   ├── Home/Index.cshtml
-│   ├── BMI/Index.cshtml
-│   ├── Health/Index.cshtml
-│   ├── Nutrition/Index.cshtml
-│   ├── Nutrition/Result.cshtml
-│   └── Shared/_Layout.cshtml
+│   ├── Home/Index.cshtml         # Landing page with feature cards
+│   ├── BMI/Index.cshtml          # BMI input + result
+│   ├── Health/Index.cshtml       # Daily nutrition input + result
+│   ├── Nutrition/Index.cshtml    # Food search input
+│   ├── Nutrition/Result.cshtml   # Nutrition data + Chart.js chart
+│   └── Shared/_Layout.cshtml     # Navbar, footer, shared layout
 ├── Services/
-│   └── NutritionService.cs      # Open Food Facts API integration
+│   └── NutritionService.cs       # HTTP client for Open Food Facts API
 ├── Data/
-│   └── AppDbContext.cs          # EF Core DbContext (SQLite)
-├── wwwroot/                     # Static assets (Bootstrap, jQuery)
-├── Program.cs                   # App entry point + service config
-├── appsettings.json
-└── NutritionPlannerWeb.csproj
-Prerequisites
-.NET 10 SDK
-Visual Studio Code or Visual Studio 2022+
-Internet connection (required for Open Food Facts API calls)
-Getting Started
-Clone or unzip the project folder
-Navigate to the project directory
-bash
-   cd NutritionPlannerWeb
-Restore dependencies
-bash
-   dotnet restore
-Apply database migrations (creates nutrition.db)
-bash
-   dotnet ef database update
-Run the application
-bash
-   dotnet run
-Open your browser and navigate to:
-   https://localhost:5001
-NuGet Packages
-Package	Version	Purpose
-Microsoft.EntityFrameworkCore.Sqlite	10.0.4	SQLite database provider
-Microsoft.EntityFrameworkCore.Tools	10.0.4	EF Core CLI migrations
-API Integration
+│   └── AppDbContext.cs           # EF Core DbContext (SQLite)
+├── wwwroot/                      # Static assets (Bootstrap, jQuery, CSS, JS)
+├── Program.cs                    # App entry point + middleware + DI setup
+├── appsettings.json              # Logging and connection string config
+└── NutritionPlannerWeb.csproj   # Project file with NuGet references
+```
 
-This project uses the Open Food Facts public API to fetch nutritional data.
+---
 
-Endpoint: https://world.openfoodfacts.org/cgi/search.pl?search_terms={foodName}&search_simple=1&json=1
-No API key required
-Data returned per 100g: calories (kcal), protein (g), carbohydrates (g), fat (g)
-Formulas Used
+## 🚀 Getting Started
 
-BMI Calculator
+### Prerequisites
 
+- [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
+- Visual Studio Code or Visual Studio 2022+
+- Internet connection (for Open Food Facts API)
+
+### Installation & Run
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/your-username/NutritionPlannerWeb.git
+
+# 2. Navigate into the project folder
+cd NutritionPlannerWeb
+
+# 3. Restore NuGet packages
+dotnet restore
+
+# 4. Apply EF Core migrations (creates nutrition.db)
+dotnet ef database update
+
+# 5. Run the application
+dotnet run
+```
+
+Then open your browser and go to:
+```
+https://localhost:5001
+```
+
+### VS Code Debugging
+
+A `.vscode/launch.json` is included. Simply open the project in VS Code and press **F5** to launch with the debugger attached.
+
+---
+
+## 🧮 Formulas
+
+**BMI**
+```
 BMI = weight (kg) / (height (m))²
+```
 
-Daily Nutrition — BMR (Mifflin-St Jeor)
+**BMI Classification**
 
-BMR = (10 × weight) + (6.25 × height) − (5 × age) + 5
-Total Daily Calories = BMR × 1.4
-Protein  = (Calories × 20%) / 4
-Carbs    = (Calories × 50%) / 4
-Fat      = (Calories × 30%) / 9
-BMI Classification
-BMI Range	Category
-Below 18.5	Underweight
-18.5 – 24.9	Normal
-25.0 – 29.9	Overweight
-30.0 and above	Obese
-VS Code Debugging
+| BMI Range | Category |
+|---|---|
+| < 18.5 | 🔵 Underweight |
+| 18.5 – 24.9 | 🟢 Normal |
+| 25.0 – 29.9 | 🟡 Overweight |
+| ≥ 30.0 | 🔴 Obese |
 
-A launch.json is included in .vscode/ for running and debugging the app directly from VS Code. Open the project folder in VS Code and press F5 to start.
+**Daily Nutrition (Mifflin-St Jeor)**
+```
+BMR            = (10 × weight) + (6.25 × height) − (5 × age) + 5
+Total Calories = BMR × 1.4  (light activity)
+Protein        = (Calories × 20%) / 4  kcal/g
+Carbohydrates  = (Calories × 50%) / 4  kcal/g
+Fat            = (Calories × 30%) / 9  kcal/g
+```
 
-Known Limitations
-BMR formula currently uses the male constant only (+5); gender selection not yet implemented
-Activity multiplier is fixed at 1.4 (light activity); no user selection available
-Nutritional values are per 100g; serving size adjustment not yet supported
-User model and database are set up but no UI exists for user profile management
-No authentication or user login implemented
-Future Improvements
-Add ASP.NET Core Identity for user authentication and profiles
-Add gender selection and female BMR formula support
-Allow activity level selection for more accurate TDEE
-Add serving size input for adjusted nutritional totals
-Build a food log feature for tracking daily intake
-Add BMI history tracking with trend chart
-Extend nutritional data to include fiber, sugar, sodium, and vitamins
-License
+---
 
-This project was developed as an academic project. All third-party libraries and APIs used are open-source and free to use.
+## 🌐 API Integration
 
-Acknowledgements
-Open Food Facts — open-source food database
-Bootstrap 5 — responsive UI framework
-Chart.js — nutrition bar chart
-Microsoft ASP.NET Core — web framework
+This project uses the **Open Food Facts** open-source food database — no API key required.
+
+```
+GET https://world.openfoodfacts.org/cgi/search.pl?search_terms={foodName}&search_simple=1&json=1
+```
+
+Parsed fields per product:
+- `energy-kcal_100g` → Calories
+- `proteins_100g` → Protein
+- `carbohydrates_100g` → Carbohydrates
+- `fat_100g` → Fat
+
+---
+
+## 📦 NuGet Dependencies
+
+| Package | Version | Purpose |
+|---|---|---|
+| Microsoft.EntityFrameworkCore.Sqlite | 10.0.4 | SQLite database provider |
+| Microsoft.EntityFrameworkCore.Tools | 10.0.4 | EF Core CLI migration tools |
+
+---
+
+## ⚠️ Known Limitations
+
+- BMR formula uses the male constant only (`+5`); gender selection not yet implemented
+- Activity multiplier is fixed at `1.4` (light activity); no user selection
+- Nutritional values are per 100g; no serving size adjustment
+- User model and database exist but no profile UI is implemented
+- No user authentication or login system
+
+---
+
+## 🔮 Future Improvements
+
+- [ ] Add ASP.NET Core Identity for user authentication and profiles
+- [ ] Add gender selection with female BMR formula support (`−161`)
+- [ ] Allow activity level selection (Sedentary → Extra Active)
+- [ ] Add serving size input for adjusted nutritional totals
+- [ ] Build a daily food log and intake tracker
+- [ ] Add BMI history tracking with a trend line chart
+- [ ] Extend food data to include fiber, sugar, sodium, and vitamins
+- [ ] Add retry logic and caching for API responses
+- [ ] Support imperial units (lbs / inches)
+
+---
+
+## 🙏 Acknowledgements
+
+- [Open Food Facts](https://world.openfoodfacts.org/) — open-source food and nutrition database
+- [Bootstrap 5](https://getbootstrap.com/) — responsive CSS framework
+- [Chart.js](https://www.chartjs.org/) — interactive bar chart for macronutrients
+- [Microsoft ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/) — web framework
+
+---
+
+## 📄 License
+
+This project is open source and available under the [MIT License](LICENSE).
+
+---
+
+<div align="center">
+Made with ❤️ using ASP.NET Core MVC
+</div>
