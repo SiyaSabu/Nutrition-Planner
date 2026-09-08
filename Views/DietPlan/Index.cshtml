@@ -1,0 +1,251 @@
+@model NutritionPlannerWeb.Models.DietPlan
+@{
+    ViewData["Title"] = "My Diet Plan";
+    var user    = ViewBag.User as NutritionPlannerWeb.Models.User;
+    string pref = user?.DietaryPreference ?? "None";
+    string goal = user?.HealthGoal ?? "Maintain";
+    string alrg = user?.Allergies ?? "None";
+    int    cal  = user?.DailyCalorieTarget > 0 ? user!.DailyCalorieTarget : 2000;
+
+    string goalLabel = goal == "LoseWeight" ? "⚖️ Lose Weight"
+                     : goal == "GainMuscle" ? "💪 Gain Muscle" : "🎯 Maintain";
+    string dietIcon  = pref == "Vegetarian"   ? "🥦"
+                     : pref == "Vegan"         ? "🌱"
+                     : pref == "Keto"          ? "🥑"
+                     : pref == "Paleo"         ? "🦴"
+                     : pref == "Mediterranean" ? "🫒" : "🍽️";
+    int totalCal = Model.TotalCalories > 0 ? Model.TotalCalories : 1;
+    string[] mealIcons  = { "☀️", "🌤️", "🍎", "🌙" };
+    string[] mealColors = { "warning", "success", "info", "primary" };
+
+    // Selected allergies for chip display
+    var selectedAllergies = (alrg == "None" || string.IsNullOrEmpty(alrg))
+        ? new List<string>()
+        : alrg.Split(',').Select(a => a.Trim()).ToList();
+}
+
+<style>
+.hero-banner { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 16px; padding: 2rem; margin: 1.5rem 0; }
+.macro-badge { background: rgba(255,255,255,0.2); border-radius: 12px; padding: 12px 16px; text-align: center; }
+.meal-card { border-radius: 14px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.08); transition: transform 0.2s; overflow: hidden; }
+.meal-card:hover { transform: translateY(-3px); }
+.meal-header { padding: 1rem 1.25rem; color: white; }
+.meal-item { padding: 6px 0; border-bottom: 1px dashed #f0f0f0; font-size: 0.9rem; }
+.meal-item:last-child { border-bottom: none; }
+.tip-box { background: linear-gradient(135deg, #f8f9fa, #e9ecef); border-left: 4px solid #667eea; border-radius: 8px; padding: 1rem 1.25rem; }
+.pref-panel { background: #f8f9ff; border: 2px solid #e0e0ff; border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; }
+.opt-btn { cursor: pointer; border: 2px solid #dee2e6; border-radius: 10px; padding: 10px 8px; text-align: center; background: white; width: 100%; transition: all 0.2s; font-size: 0.85rem; }
+.opt-btn:hover { border-color: #667eea; background: #f0ecff; }
+.opt-btn.sel { border-color: #667eea; background: #ede9ff; font-weight: 600; }
+.opt-btn .ic { font-size: 1.4rem; display: block; margin-bottom: 3px; }
+.allergy-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border: 2px solid #dee2e6; border-radius: 20px; cursor: pointer; margin: 3px; font-size: 0.8rem; background: white; transition: all 0.2s; }
+.allergy-chip.sel { border-color: #dc3545; background: #fff0f0; color: #dc3545; }
+#chipNone.sel { border-color: #198754; background: #f0fff4; color: #198754; }
+.day-badge { background: rgba(255,255,255,0.25); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; display: inline-block; }
+.profile-pill { background: rgba(255,255,255,0.15); border-radius: 20px; padding: 6px 14px; display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; }
+.progress-label { font-size: 0.75rem; color: #6c757d; }
+</style>
+
+<!-- Preferences Panel -->
+<div class="pref-panel mt-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">⚙️ My Diet Preferences</h5>
+        <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#prefForm">
+            Edit Preferences
+        </button>
+    </div>
+
+    <!-- Current preferences summary -->
+    <div class="d-flex flex-wrap gap-2 mb-2" id="prefSummary">
+        <span class="badge bg-primary">@dietIcon @pref</span>
+        <span class="badge bg-success">@goalLabel</span>
+        <span class="badge bg-secondary">🎯 @cal kcal/day</span>
+        @if (selectedAllergies.Count > 0)
+        {
+            <span class="badge bg-danger">⚠️ Avoids: @string.Join(", ", selectedAllergies)</span>
+        }
+        else
+        {
+            <span class="badge bg-light text-dark">✅ No allergies</span>
+        }
+    </div>
+
+    <!-- Collapsible edit form -->
+    <div class="collapse" id="prefForm">
+        <hr />
+        <form method="post" action="/DietPlan/SavePreferences" id="prefSaveForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="hdnDiet"    name="DietaryPreference" value="@pref" />
+            <input type="hidden" id="hdnGoal"    name="HealthGoal"        value="@goal" />
+            <input type="hidden" id="hdnAllergy" name="Allergies"         value="@alrg" />
+            <input type="hidden" id="hdnCal"     name="DailyCalorieTarget" value="@cal" />
+
+            <p class="fw-semibold mb-2 small">Dietary Preference</p>
+            <div class="row g-2 mb-3">
+                <div class="col-4 col-md-2"><button type="button" class="opt-btn diet-btn @(pref=="None"?"sel":"")"          data-value="None"          onclick="pickDiet(this)"><span class="ic">🍽️</span>None</button></div>
+                <div class="col-4 col-md-2"><button type="button" class="opt-btn diet-btn @(pref=="Vegetarian"?"sel":"")"    data-value="Vegetarian"    onclick="pickDiet(this)"><span class="ic">🥦</span>Vegetarian</button></div>
+                <div class="col-4 col-md-2"><button type="button" class="opt-btn diet-btn @(pref=="Vegan"?"sel":"")"         data-value="Vegan"         onclick="pickDiet(this)"><span class="ic">🌱</span>Vegan</button></div>
+                <div class="col-4 col-md-2"><button type="button" class="opt-btn diet-btn @(pref=="Keto"?"sel":"")"          data-value="Keto"          onclick="pickDiet(this)"><span class="ic">🥑</span>Keto</button></div>
+                <div class="col-4 col-md-2"><button type="button" class="opt-btn diet-btn @(pref=="Paleo"?"sel":"")"         data-value="Paleo"         onclick="pickDiet(this)"><span class="ic">🦴</span>Paleo</button></div>
+                <div class="col-4 col-md-2"><button type="button" class="opt-btn diet-btn @(pref=="Mediterranean"?"sel":"")" data-value="Mediterranean" onclick="pickDiet(this)"><span class="ic">🫒</span>Mediterranean</button></div>
+            </div>
+
+            <p class="fw-semibold mb-2 small">Health Goal</p>
+            <div class="row g-2 mb-3">
+                <div class="col-4"><button type="button" class="opt-btn goal-btn @(goal=="LoseWeight"?"sel":"")" data-value="LoseWeight" onclick="pickGoal(this)"><span class="ic">⚖️</span>Lose Weight</button></div>
+                <div class="col-4"><button type="button" class="opt-btn goal-btn @(goal=="GainMuscle"?"sel":"")" data-value="GainMuscle" onclick="pickGoal(this)"><span class="ic">💪</span>Gain Muscle</button></div>
+                <div class="col-4"><button type="button" class="opt-btn goal-btn @(goal=="Maintain"?"sel":"")"   data-value="Maintain"   onclick="pickGoal(this)"><span class="ic">🎯</span>Maintain</button></div>
+            </div>
+
+            <p class="fw-semibold mb-2 small">Daily Calorie Target: <span id="calLabel">@cal</span> kcal</p>
+            <input type="range" min="1200" max="4000" step="50" value="@cal" class="form-range mb-3"
+                   oninput="document.getElementById('calLabel').textContent=this.value; document.getElementById('hdnCal').value=this.value;" />
+
+            <p class="fw-semibold mb-2 small">Allergies / Foods to avoid</p>
+            <div class="mb-3">
+                <div class="allergy-chip @(selectedAllergies.Count==0?"sel":"")" id="chipNone" onclick="pickNone()">✅ None</div>
+                <div class="allergy-chip @(selectedAllergies.Contains("Nuts")?"sel":"")"     onclick="toggleA('Nuts',this)">🥜 Nuts</div>
+                <div class="allergy-chip @(selectedAllergies.Contains("Dairy")?"sel":"")"    onclick="toggleA('Dairy',this)">🥛 Dairy</div>
+                <div class="allergy-chip @(selectedAllergies.Contains("Gluten")?"sel":"")"   onclick="toggleA('Gluten',this)">🌾 Gluten</div>
+                <div class="allergy-chip @(selectedAllergies.Contains("Shellfish")?"sel":"")" onclick="toggleA('Shellfish',this)">🦐 Shellfish</div>
+                <div class="allergy-chip @(selectedAllergies.Contains("Eggs")?"sel":"")"     onclick="toggleA('Eggs',this)">🥚 Eggs</div>
+                <div class="allergy-chip @(selectedAllergies.Contains("Soy")?"sel":"")"      onclick="toggleA('Soy',this)">🫘 Soy</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">💾 Save & Update Plan</button>
+            <button type="button" class="btn btn-outline-secondary ms-2" onclick="document.getElementById('prefForm').classList.remove('show')">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<!-- Hero Banner -->
+<div class="hero-banner">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+            <div class="day-badge mb-2">📅 @Model.DayName</div>
+            <h2 class="mb-1">Your Daily Meal Plan</h2>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <span class="profile-pill">@dietIcon @pref</span>
+                <span class="profile-pill">@goalLabel</span>
+                <span class="profile-pill">🎯 @cal kcal target</span>
+            </div>
+        </div>
+        <div class="text-end">
+            <div class="small opacity-75 mb-1">Today's total</div>
+            <div style="font-size:2rem;font-weight:700">@Model.TotalCalories <span style="font-size:1rem">kcal</span></div>
+        </div>
+    </div>
+    <hr style="border-color:rgba(255,255,255,0.3)" />
+    <div class="row g-3">
+        <div class="col-4">
+            <div class="macro-badge">
+                <div style="font-size:1.4rem;font-weight:700">@Model.TotalProtein g</div>
+                <div class="small opacity-75">💪 Protein</div>
+                <div class="progress mt-1" style="height:4px;background:rgba(255,255,255,0.2)">
+                    <div class="progress-bar bg-white" style="width:@Math.Min(100,(int)(Model.TotalProtein*4.0/totalCal*100))%"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="macro-badge">
+                <div style="font-size:1.4rem;font-weight:700">@Model.TotalCarbs g</div>
+                <div class="small opacity-75">⚡ Carbs</div>
+                <div class="progress mt-1" style="height:4px;background:rgba(255,255,255,0.2)">
+                    <div class="progress-bar bg-white" style="width:@Math.Min(100,(int)(Model.TotalCarbs*4.0/totalCal*100))%"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="macro-badge">
+                <div style="font-size:1.4rem;font-weight:700">@Model.TotalFat g</div>
+                <div class="small opacity-75">🫒 Fat</div>
+                <div class="progress mt-1" style="height:4px;background:rgba(255,255,255,0.2)">
+                    <div class="progress-bar bg-white" style="width:@Math.Min(100,(int)(Model.TotalFat*9.0/totalCal*100))%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Meal Cards -->
+<div class="row g-3 mb-4">
+    @for (int i = 0; i < Model.Meals.Count; i++)
+    {
+        var meal = Model.Meals[i];
+        var color = mealColors[i % mealColors.Length];
+        var icon  = mealIcons[i % mealIcons.Length];
+        <div class="col-md-6">
+            <div class="meal-card card h-100">
+                <div class="meal-header bg-@color">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="small opacity-75">@icon @meal.Name</span>
+                            <h5 class="mb-0 mt-1">@meal.Title</h5>
+                            <div class="small opacity-75">@meal.Description</div>
+                        </div>
+                        <div class="text-end">
+                            <div style="font-size:1.3rem;font-weight:700">@meal.Calories</div>
+                            <div class="small opacity-75">kcal</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2 mb-3">
+                        <div class="col-4 text-center"><div class="fw-bold text-primary">@meal.Protein g</div><div class="progress-label">Protein</div></div>
+                        <div class="col-4 text-center"><div class="fw-bold text-warning">@meal.Carbs g</div><div class="progress-label">Carbs</div></div>
+                        <div class="col-4 text-center"><div class="fw-bold text-success">@meal.Fat g</div><div class="progress-label">Fat</div></div>
+                    </div>
+                    <h6 class="text-muted mb-2">What's included:</h6>
+                    @foreach (var item in meal.Items)
+                    {
+                        <div class="meal-item">✓ @item</div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Tips -->
+<div class="tip-box mb-4">
+    <h6 class="mb-2">💡 Tips for today</h6>
+    @foreach (var t in Model.TipOfTheDay.Split(" | "))
+    {
+        <p class="mb-1 small">@t</p>
+    }
+</div>
+
+<div class="text-center text-muted small mb-4">
+    <p>🔄 Your meal plan rotates every day for variety. Come back tomorrow for a new menu!</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary btn-sm">← Back to Dashboard</a>
+</div>
+
+<script>
+    var curAllergies = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(selectedAllergies));
+
+    function pickDiet(el) {
+        document.querySelectorAll('.diet-btn').forEach(e => e.classList.remove('sel'));
+        el.classList.add('sel');
+        document.getElementById('hdnDiet').value = el.dataset.value;
+    }
+    function pickGoal(el) {
+        document.querySelectorAll('.goal-btn').forEach(e => e.classList.remove('sel'));
+        el.classList.add('sel');
+        document.getElementById('hdnGoal').value = el.dataset.value;
+    }
+    function toggleA(val, el) {
+        document.getElementById('chipNone').classList.remove('sel');
+        el.classList.toggle('sel');
+        curAllergies = el.classList.contains('sel')
+            ? [...new Set([...curAllergies, val])]
+            : curAllergies.filter(a => a !== val);
+        if (curAllergies.length === 0) document.getElementById('chipNone').classList.add('sel');
+        document.getElementById('hdnAllergy').value = curAllergies.length > 0 ? curAllergies.join(',') : 'None';
+    }
+    function pickNone() {
+        curAllergies = [];
+        document.querySelectorAll('.allergy-chip').forEach(c => c.classList.remove('sel'));
+        document.getElementById('chipNone').classList.add('sel');
+        document.getElementById('hdnAllergy').value = 'None';
+    }
+</script>

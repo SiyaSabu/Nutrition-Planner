@@ -1,0 +1,37 @@
+<div class="container mt-5">
+
+<h2 class="text-primary">BMI Calculator</h2>
+
+<div class="card p-4 shadow">
+
+<form method="post" action="/BMI/Calculate">
+
+<div class="mb-3">
+<label>Weight (kg)</label>
+<input type="number" name="weight" class="form-control" required>
+</div>
+
+<div class="mb-3">
+<label>Height (cm)</label>
+<input type="number" name="height" class="form-control" required>
+</div>
+
+<button type="submit" class="btn btn-success">Calculate BMI</button>
+
+</form>
+
+</div>
+
+<br>
+
+@if(ViewBag.BMI != null)
+{
+<div class="alert alert-info">
+
+<h4>Your BMI: @Math.Round(ViewBag.BMI,2)</h4>
+<h5>Category: @ViewBag.Category</h5>
+
+</div>
+}
+
+</div>

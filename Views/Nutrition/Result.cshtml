@@ -1,0 +1,61 @@
+@model NutritionPlannerWeb.Models.NutritionItem
+
+<div class="container mt-5">
+
+<h2 class="text-primary">Nutrition Information</h2>
+
+<div class="card shadow p-4 mb-4">
+
+<h4 class="text-success">@Model.Name</h4>
+
+<p><strong>Calories:</strong> @Model.Calories kcal</p>
+<p><strong>Protein:</strong> @Model.Protein g</p>
+<p><strong>Carbs:</strong> @Model.Carbs g</p>
+<p><strong>Fat:</strong> @Model.Fat g</p>
+
+</div>
+
+<h3 class="text-info">Nutrition Chart</h3>
+
+<canvas id="nutritionChart"></canvas>
+
+</div>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+var ctx = document.getElementById('nutritionChart').getContext('2d');
+
+new Chart(ctx, {
+type: 'bar',
+
+data: {
+labels: ['Protein', 'Carbs', 'Fat'],
+
+datasets: [{
+label: 'Nutrition (grams)',
+
+data: [
+@Model.Protein,
+@Model.Carbs,
+@Model.Fat
+],
+
+backgroundColor: [
+'#28a745',
+'#ffc107',
+'#dc3545'
+]
+}]
+},
+
+options: {
+responsive: true
+}
+
+});
+
+});
+
+</script>

@@ -1,0 +1,69 @@
+<style>
+body {
+    background: linear-gradient(to right, #e3f2fd, #fce4ec);
+}
+.tool-card {
+    border: none;
+    border-radius: 16px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    height: 100%;
+}
+.tool-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.12) !important;
+}
+.card-icon { font-size: 2.5rem; margin-bottom: 0.75rem; display: block; }
+</style>
+
+<div class="container text-center mt-5">
+    <h1 class="display-4 text-primary">🥗 Nutrition Planner</h1>
+    <p class="lead text-muted">Your personal health and nutrition toolkit</p>
+    <br>
+
+    <div class="row justify-content-center g-4">
+
+        <div class="col-md-3">
+            <div class="card shadow tool-card p-4">
+                <span class="card-icon">⚖️</span>
+                <h4>BMI Calculator</h4>
+                <p class="text-muted small">Check your Body Mass Index and find out which health category you fall into.</p>
+                <a asp-controller="BMI" asp-action="Index" class="btn btn-success mt-auto">Open BMI Tool</a>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow tool-card p-4">
+                <span class="card-icon">🔥</span>
+                <h4>Daily Nutrition</h4>
+                <p class="text-muted small">Calculate your recommended daily calories, protein, carbs and fats based on your body.</p>
+                <a asp-controller="Health" asp-action="Index" class="btn btn-info mt-auto">Daily Nutrition</a>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow tool-card p-4">
+                <span class="card-icon">🍎</span>
+                <h4>Nutrition Search</h4>
+                <p class="text-muted small">Search any food and instantly view its calories, protein, carbs and fat content.</p>
+                <a asp-controller="Nutrition" asp-action="Index" class="btn btn-warning mt-auto">Search Food</a>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow tool-card p-4">
+                <span class="card-icon">🍽️</span>
+                <h4>My Diet Plan</h4>
+                <p class="text-muted small">Get your personalised daily meal plan based on your diet preference and health goal. Rotates every day!</p>
+                <a asp-controller="DietPlan" asp-action="Index" class="btn btn-primary mt-auto">View Diet Plan</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="container mt-4">
+    <div class="card shadow p-4" style="border-radius:16px; border-left: 5px solid #667eea;">
+        <h5 class="text-success mb-1">💡 Health Tip of the Day</h5>
+        <p class="mb-0">@ViewBag.HealthTip</p>
+    </div>
+</div>

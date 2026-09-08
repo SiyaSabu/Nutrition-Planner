@@ -1,0 +1,46 @@
+<div class="container mt-5">
+
+<h2 class="text-primary">Daily Nutrition Calculator</h2>
+
+<div class="card p-4 shadow">
+
+<form method="post" action="/Health/Calculate">
+
+<div class="mb-3">
+<label>Age</label>
+<input type="number" name="age" class="form-control" required>
+</div>
+
+<div class="mb-3">
+<label>Weight (kg)</label>
+<input type="number" name="weight" class="form-control" required>
+</div>
+
+<div class="mb-3">
+<label>Height (cm)</label>
+<input type="number" name="height" class="form-control" required>
+</div>
+
+<button type="submit" class="btn btn-success">Calculate</button>
+
+</form>
+
+</div>
+
+@if(ViewBag.Calories != null)
+{
+
+<div class="alert alert-info mt-4">
+
+<h4>Recommended Daily Intake</h4>
+
+<p><strong>Calories:</strong> @ViewBag.Calories kcal</p>
+<p><strong>Protein:</strong> @ViewBag.Protein g</p>
+<p><strong>Carbohydrates:</strong> @ViewBag.Carbs g</p>
+<p><strong>Fat:</strong> @ViewBag.Fat g</p>
+
+</div>
+
+}
+
+</div>

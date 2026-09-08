@@ -1,0 +1,25 @@
+<div class="container mt-5">
+
+<h2 class="text-primary">Nutrition Search</h2>
+
+<div class="card p-4 shadow">
+
+<form method="post" action="/Nutrition/Search">
+
+<div class="mb-3">
+<label>Enter Food Name</label>
+<input type="text" name="foodName" class="form-control" required>
+</div>
+
+<button type="submit" class="btn btn-warning">Search</button>
+
+</form>
+
+</div>
+
+@if(ViewBag.Error != null)
+{
+<p class="text-danger mt-3">@ViewBag.Error</p>
+}
+
+</div>

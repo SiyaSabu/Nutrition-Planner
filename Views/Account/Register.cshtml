@@ -1,0 +1,74 @@
+@{
+    ViewData["Title"] = "Register";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register - Nutrition Planner</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; align-items: center; }
+        .auth-card { border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .auth-header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 2.5rem; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-5 col-sm-8">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div style="font-size:3rem">🥗</div>
+                    <h3 class="mb-1">Create Account</h3>
+                    <p class="mb-0 opacity-75">Join Nutrition Planner</p>
+                </div>
+                <div class="bg-white p-4">
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">@ViewBag.Error</div>
+                    }
+                    <form method="post" action="/Account/Register">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Username</label>
+                            <input type="text" name="Name" class="form-control form-control-lg" placeholder="Choose a username" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Password</label>
+                            <input type="password" name="Password" id="pwd" class="form-control form-control-lg" placeholder="Min. 6 characters" required />
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Confirm Password</label>
+                            <input type="password" name="ConfirmPassword" id="cpwd" class="form-control form-control-lg" placeholder="Repeat password" required />
+                            <span id="matchErr" class="text-danger small"></span>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-lg" style="background:linear-gradient(135deg,#667eea,#764ba2);color:white">
+                                Create Account
+                            </button>
+                        </div>
+                    </form>
+                    <hr />
+                    <p class="text-center text-muted mb-0 small">
+                        Already have an account? <a href="/Account/Login" class="fw-semibold" style="color:#667eea">Login here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.querySelector('form').addEventListener('submit', function(e) {
+        var p = document.getElementById('pwd').value;
+        var c = document.getElementById('cpwd').value;
+        if (p !== c) {
+            e.preventDefault();
+            document.getElementById('matchErr').textContent = 'Passwords do not match.';
+        }
+    });
+</script>
+</body>
+</html>

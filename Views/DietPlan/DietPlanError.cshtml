@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "Diet Plan Error";
+}
+<div class="container mt-4">
+    <div class="alert alert-danger">
+        <h5>⚠️ Diet Plan Error</h5>
+        <p><strong>@ViewBag.ErrorMessage</strong></p>
+        <pre style="font-size:0.75rem; overflow:auto;">@ViewBag.ErrorDetail</pre>
+    </div>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">← Back to Dashboard</a>
+</div>

@@ -1,0 +1,64 @@
+@{
+    ViewData["Title"] = "Login";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Nutrition Planner</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; align-items: center; }
+        .auth-card { border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .auth-header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 2.5rem; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-5 col-sm-8">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div style="font-size:3rem">🥗</div>
+                    <h3 class="mb-1">Welcome Back</h3>
+                    <p class="mb-0 opacity-75">Sign in to your account</p>
+                </div>
+                <div class="bg-white p-4">
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">@ViewBag.Error</div>
+                    }
+                    <form method="post" action="/Account/Login">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="ReturnUrl" value="@ViewBag.ReturnUrl" />
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Username</label>
+                            <input type="text" name="Name" class="form-control form-control-lg" placeholder="Your username" autofocus required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Password</label>
+                            <input type="password" name="Password" class="form-control form-control-lg" placeholder="Your password" required />
+                        </div>
+                        <div class="mb-4 form-check">
+                            <input type="checkbox" name="RememberMe" class="form-check-input" id="rememberMe" value="true" />
+                            <label class="form-check-label" for="rememberMe">Remember me for 7 days</label>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-lg" style="background:linear-gradient(135deg,#667eea,#764ba2);color:white">
+                                Sign In
+                            </button>
+                        </div>
+                    </form>
+                    <hr />
+                    <p class="text-center text-muted mb-0 small">
+                        Don't have an account? <a href="/Account/Register" class="fw-semibold" style="color:#667eea">Register here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
